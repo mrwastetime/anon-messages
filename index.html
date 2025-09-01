@@ -1,82 +1,9 @@
-import React, { useEffect, useState } from "react";
+<form action="https://formspree.io/f/REPLACE_WITH_YOURS" method="POST">
+<label for="message">Your message:</label>
+<textarea id="message" name="message" maxlength="2000" placeholder="Type whatever you want…" required></textarea>
+<input type="hidden" name="_subject" value="New anonymous message" />
+<button type="submit">Send Anonymous Message</button>
+</form>
 
 
-const FORMSPREE_ENDPOINT = "https://formspree.io/f/REPLACE_WITH_YOURS"; // ← put your endpoint here
-
-
-export default function AnonymousMessagePage() {
-const [message, setMessage] = useState("");
-const [status, setStatus] = useState("idle"); // idle | sending | success | error
-const [error, setError] = useState("");
-const [charsLeft, setCharsLeft] = useState(2000);
-
-
-// soft client-side throttle to avoid spam bursts
-const MIN_SECONDS_BETWEEN_SENDS = 20;
-
-
-useEffect(() => {
-setCharsLeft(2000 - message.length);
-}, [message]);
-
-
-async function handleSubmit(e) {
-e.preventDefault();
-setError("");
-
-
-const lastSentAt = Number(localStorage.getItem("anon_last_sent") || 0);
-const now = Date.now();
-if (now - lastSentAt < MIN_SECONDS_BETWEEN_SENDS * 1000) {
-const wait = Math.ceil((MIN_SECONDS_BETWEEN_SENDS * 1000 - (now - lastSentAt)) / 1000);
-setError(`Hold up a sec — try again in ${wait}s.`);
-return;
-}
-
-
-// basic validation
-const trimmed = message.trim();
-if (!trimmed) {
-setError("Message can't be empty.");
-return;
-}
-if (trimmed.length > 2000) {
-setError("Keep it under 2000 characters, please.");
-return;
-}
-
-
-// honeypot check (bot trap); if filled, silently ignore
-const botField = (document.getElementById("website") as HTMLInputElement | null)?.value || "";
-if (botField) {
-// pretend success to not tip off bots
-setStatus("success");
-setMessage("");
-return;
-}
-
-
-setStatus("sending");
-
-
-try {
-const formData = new FormData();
-formData.append("message", trimmed);
-formData.append("_subject", "New anonymous message");
-
-
-const res = await fetch(FORMSPREE_ENDPOINT, {
-method: "POST",
-body: formData,
-headers: { Accept: "application/json" },
-});
-
-
-if (!res.ok) {
-let text = "";
-try {
-const json = await res.json();
-text = json?.error || json?.message || JSON.stringify(json);
-} catch (err) {
-text = `HTTP ${res.status}`;
-}
+<p class="note">Powered by Formspree • Your IP may be processed for spam prevention</p>
